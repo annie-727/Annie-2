@@ -1,0 +1,312 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>VR</title>
+</head>
+<body>
+    
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/VRButton": "./js/VRButton.js"
+        }
+}
+</script>
+<script type="module"> 
+
+//🗃️🗃️ Mandar llamar a la librería
+
+    import * as THREE from 'three';
+    import { TWEEN } from './js/tween.module.min.js';
+    import { VRButton } from 'three/VRButton';
+
+    import obj1 from './models/arbol.js';
+    import obj2 from './models/mcdonals.js';
+    import obj3 from './models/muñeco.js';
+    import obj4 from './models/esfera.js';
+    import obj5 from './models/montañas.js';
+    import obj6 from './models/casa.js';
+    import obj7 from './models/pingu.js';
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({canvas:
+document.getElementById('myCanvas'),antialias: true});
+renderer.setPixelRatio(window.decivePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x85929E);
+renderer.xr.enabled =
+true;///////////////////////////////////////////////////////////// Añadir estas Dos lineas
+renderer.xr.setReferenceSpaceType( 'local'
+);/////////////////////////////////////////// Para habilitar el VR
+document.body.appendChild( renderer.domElement
+);///////////////////////////////////////// Añadir estas Dos lineas
+document.body.appendChild( VRButton.createButton( renderer )
+);/////////////////////////// PAra habilitar el boton en el navegador
+
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+
+//🎥🎥 Agregar una cámara de perspectiva
+    var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+
+    //Settings de la cámara
+    //camera.position.set(0, 4, 30);
+    camera.position.set(0,50, 20);
+
+    // Añadiendo los OrbitControls
+
+
+    var gridHelper=new THREE.GridHelper(20,20);
+    //scene .add(gridHelper);
+
+
+// Espacio para colocar los objetos
+
+var light01 = new THREE .DirectionalLight(0xFFFFFF,1.7);
+light01.position.set(50,50,50)
+scene .add(light01);
+
+
+
+    //Luz
+
+    var light01 = new THREE .PointLight(0xFFFFFF,.5);
+    light01.position.set(5,45,0)
+    scene .add(light01);
+
+
+    
+
+// Espacio para colocar los objetos
+// Luz
+    var light = new THREE.AmbientLight(0xeeeeee, 0.8);
+    light.position.set(50, 50, 50);
+    scene.add(light);
+
+    // Fondo
+    var loader = new THREE.TextureLoader();
+    var bgTexture = loader.load('./image/paisaje.jpg');
+    scene.background = bgTexture;
+
+    // Piso
+    var pisoGeometry = new THREE.BoxGeometry(800, 0.5, 800);
+    var pisoMaterial = new THREE.MeshLambertMaterial({ color: 0x96CEB4 });
+    var piso = new THREE.Mesh(pisoGeometry, pisoMaterial);
+    piso.position.y = -5;
+    scene.add(piso);
+
+    // Árbol
+    var arbol = new obj1({ x: 0, y: 0, z: 0 });
+    arbol.scale.set(2, 2, 2);
+    arbol.position.set(-50,  0,-50);
+    scene.add(arbol);
+
+    var arbol01= new obj1({ x: 0, y: 0, z: 0 });
+    arbol01.scale.set(2, 2, 2);
+    arbol01.position.set(-80,  0,-80);
+    scene.add(arbol01);
+
+    var arbol02= new obj1({ x: 0, y: 0, z: 0 });
+    arbol02.scale.set(2, 2, 2);
+    arbol02.position.set(-40,  0,-90);
+    scene.add(arbol02);
+
+    var arbol03= new obj1({ x: 0, y: 0, z: 0 });
+    arbol03.scale.set(2, 2, 2);
+    arbol03.position.set(-90,  0,-55);
+    scene.add(arbol03);
+    
+
+    //Arbol Centrado
+        arbol.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(2.3,2.3,2.3);
+        });
+
+        arbol.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(2,2,2);
+        });
+
+        arbol.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(1.8,1.8,1.8);  
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:-50, y:25, z: 10}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+    // Regalo
+    var mcdonals = new obj2({ x: 50, y: 0, z: -50 });
+    mcdonals.scale.set(1.5, 1.5, 1.5);
+    scene.add(mcdonals);
+
+    var mcdonals01 = new obj2({ x: 60, y: 0, z: -30 });
+    mcdonals01.scale.set(1, 1, 1);
+    scene.add(mcdonals01);
+    
+    var mcdonals02 = new obj2({ x: 40, y: 0, z: -60 });
+    mcdonals02.scale.set(0.8, 2, 0.8);
+    scene.add(mcdonals02); 
+
+    //Regalo Centrado
+        mcdonals.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.8,1.8,1.8);
+        });
+
+        mcdonals.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(1.5,1.5,1.5);
+        });
+
+        mcdonals.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(1.3,1.3,1.3);  
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:50, y:10, z: 10}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+    // Muñeco de nieve
+    var muñeco = new obj3({ x: -90, y: 0, z: 90 });
+    muñeco.scale.set(2, 2, 2);
+    scene.add(muñeco);
+
+    var muñeco01 = new obj3({ x: -60, y: 0, z: 70 });
+    muñeco01.scale.set(2, 2, 2);
+    muñeco01.rotation.set(1.5,-0.5,0)
+    scene.add(muñeco01);
+
+    //Muñeco de nieve Centrado
+        muñeco.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(2.3,2.3,2.3);
+        });
+
+        muñeco.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(2,2,2);
+        });
+
+        muñeco.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(1.8,1.8,1.8);  
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:-50, y:25, z: 109}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+    // Esfera navideña
+    var esfera = new obj4({ x: 0, y: 90, z: -50 });
+    esfera.scale.set(0.5, 0.5, 0.5);
+    scene.add(esfera);
+
+    //Esfera Centrado
+        esfera.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(0.8,0.8,0.8);
+        });
+
+        esfera.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(0.5,0.5,0.5);
+        });
+
+        esfera.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(0.3,0.3,0.3);  
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:0, y:90, z: 20}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+
+    //mis objetos
+      //montaña
+      var montañas = new obj5({ x: 10, y: 0, z: -550 });
+      montañas.scale.set(10, 10, 10);
+      scene.add(montañas);
+
+      var montañas01 = new obj5({ x: 10, y: 0, z: 550 });
+      montañas01.scale.set(10, 10, 10);
+      montañas01.rotation.set(0,3,0)
+      scene.add(montañas01);
+
+      var montañas02 = new obj5({ x: -550, y: 0, z: 50 });
+      montañas02.scale.set(10, 10, 10);
+      montañas02.rotation.set(0,1.5,0)
+      scene.add(montañas02);
+
+      var montañas03 = new obj5({ x: 550, y: 0, z: 50 });
+      montañas03.scale.set(10, 10, 10);
+      montañas03.rotation.set(0,-1.5,0)
+      scene.add(montañas03);
+      
+      //casa
+      var casa = new obj6({ x: 0, y: -2, z: -50});
+      casa.scale.set(1.8, 1.9, 1.5);
+      casa.rotation.y = -1
+      scene.add(casa);
+      
+      //pinguino
+      var pingu = new obj7({ x: 15, y: 1, z: 50 });
+      pingu.scale.set(4, 4, 4);
+      scene.add(pingu);
+
+      var pingu01 = new obj7({ x: 30, y: 1, z: 70 });
+      pingu01.scale.set(4, 4, 4);
+      pingu01.rotation.set(0,4,0)
+      scene.add(pingu01);
+
+      //Pingüino Centrado
+        pingu.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(4.3,4.3,4.3);
+        });
+
+        pingu.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(4,4,4);
+        });
+
+        pingu.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(4.2,4.2,4.2);  
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:15, y:6, z: 80}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+
+
+//🎰🎰Rendering y animación
+    function render (){
+renderer.render(scene, camera);
+requestAnimationFrame(render);
+}
+renderer.setAnimationLoop( render );
+</script>
+</body>
+</html>
